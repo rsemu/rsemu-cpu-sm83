@@ -1141,7 +1141,7 @@ fn every_machine_cycle_is_published_before_its_bus_access() {
     use crate::core::sched::TickCursor;
     use crate::core::space::{AccessConstraints, MemOps, MemResult, Region as MmioRegion};
     use crate::core::sync::Mutex;
-    use core::fmt;
+    use ::core::fmt;
 
     struct Watcher {
         cursor: TickCursor,

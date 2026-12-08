@@ -8,7 +8,7 @@
 //! keep in step.
 //!
 //! ```
-//! use rsemu::cpu::sm83::disasm::disassemble;
+//! use rsemu_cpu_sm83::disasm::disassemble;
 //!
 //! assert_eq!(format!("{}", disassemble(0x0100, &[0x21, 0x34, 0x12])), "LD HL,$1234");
 //! assert_eq!(format!("{}", disassemble(0x0100, &[0xe0, 0x40])), "LDH ($ff40),A");
@@ -25,7 +25,7 @@
 //! reading a trace wants. The raw byte is still in
 //! [`Disassembled::operand`] for anyone who wants the other one.
 
-use core::fmt;
+use ::core::fmt;
 
 use super::isa::{Class, Cond, Insn, Op, Operand, Reg8, Reg16, decode, decode_cb};
 
@@ -285,7 +285,7 @@ pub fn disassemble_run(
 /// Built from the tables, so it cannot drift from what the interpreter runs.
 #[must_use]
 pub fn describe_isa() -> alloc::string::String {
-    use core::fmt::Write as _;
+    use ::core::fmt::Write as _;
     let mut out = alloc::string::String::new();
     for opcode in 0..=255u8 {
         let d = disassemble(0x0000, &[opcode, 0, 0]);

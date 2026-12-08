@@ -274,7 +274,7 @@ impl Timer {
 
     fn take_irq(&self) -> bool {
         let mut s = self.state.lock();
-        core::mem::replace(&mut s.irq, false)
+        ::core::mem::replace(&mut s.irq, false)
     }
 }
 

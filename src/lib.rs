@@ -39,9 +39,9 @@
 //!
 //! ```
 //! use std::sync::Arc;
-//! use rsemu::core::space::{AddressSpace, RamStore, Region};
-//! use rsemu::core::device::{Device, ResetKind};
-//! use rsemu::cpu::sm83::{Config, Sm83};
+//! use rsemu_core::space::{AddressSpace, RamStore, Region};
+//! use rsemu_core::device::{Device, ResetKind};
+//! use rsemu_cpu_sm83::{Config, Sm83};
 //!
 //! // 64 KiB of RAM with one `LD A,$42` at the post-boot entry point.
 //! let ram = Arc::new(RamStore::new(0x1_0000));
@@ -75,6 +75,33 @@
 //! sub-instruction ordering, and the gbdev opcode tables for the matrix. No
 //! emulator source of any licence was consulted (`ROADMAP.md` §1).
 
+#![cfg(feature = "cpu-sm83")]
+#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
+extern crate alloc;
+
+// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
+// moved out of the rsemu monolith and still names `crate::core::…`,
+// `crate::dev::…` and so on; these resolve those paths to the crates that
+// hold them now. Transitional: the paths can be rewritten to the direct form
+// at leisure.
+#[allow(unused_imports)]
+use rsemu_core as core;
+#[allow(unused_imports)]
+use rsemu_core::host;
+#[allow(unused_imports)]
+use rsemu_core::machine;
+#[allow(unused_imports)]
+pub(crate) mod cpu {
+    pub(crate) use crate as sm83;
+}
+#[allow(unused_imports)]
+pub(crate) mod dev {
+    pub(crate) use rsemu_core::dev::*;
+    pub(crate) use rsemu_core::dt::fdt;
+}
+
 pub mod disasm;
 mod exec;
 pub mod gdb;
@@ -88,11 +115,11 @@ mod tests;
 #[cfg(all(test, feature = "std"))]
 mod conformance;
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{
     Device, DeviceClass, Initiator, PropertySpec, RealizeCtx, ResetKind, SinkPin,
@@ -508,14 +535,14 @@ impl Default for Lines {
 impl Lines {
     /// `exc` code for a dispatch whose second sample of `IE & IF` found
     /// nothing, so it went to `$0000`; codes `0..5` are the interrupt bits.
-    pub(super) const EXC_CANCELLED: u32 = 5;
+    pub(crate) const EXC_CANCELLED: u32 = 5;
     /// The width of the `exc` code space.
     const EXC_CODES: u32 = 6;
 
     /// A dispatch sequence loaded `PC`: `code` is the interrupt bit it
     /// serviced, or [`Lines::EXC_CANCELLED`].
     #[inline]
-    pub(super) fn count_dispatch(&self, code: u32) {
+    pub(crate) fn count_dispatch(&self, code: u32) {
         self.exceptions.count(code);
     }
 

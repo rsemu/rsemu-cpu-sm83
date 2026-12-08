@@ -51,7 +51,7 @@
 //! at sub-instruction granularity is from Gekkio's *Game Boy: Complete
 //! Technical Reference*. No emulator source was consulted.
 
-use core::fmt;
+use ::core::fmt;
 
 /// One of the seven addressable byte registers.
 ///
