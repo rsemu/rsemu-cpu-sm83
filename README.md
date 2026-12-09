@@ -1,5 +1,10 @@
 # rsemu-cpu-sm83
 
+[![CI](https://github.com/rsemu/rsemu-cpu-sm83/actions/workflows/ci.yml/badge.svg)](https://github.com/rsemu/rsemu-cpu-sm83/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/rsemu-cpu-sm83.svg)](https://crates.io/crates/rsemu-cpu-sm83)
+[![docs.rs](https://img.shields.io/docsrs/rsemu-cpu-sm83)](https://docs.rs/rsemu-cpu-sm83)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Sharp SM83 (Game Boy) CPU core for the rsemu emulator.
 
 Part of [rsemu](https://github.com/rsemu/rsemu), a multiplatform emulator in
