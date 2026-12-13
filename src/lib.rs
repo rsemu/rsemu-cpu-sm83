@@ -433,7 +433,8 @@ impl fmt::Display for Reg {
 /// run a Game Boy and a NES at once.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Config {
-    /// Whether a cold reset installs [`Regs::post_boot_dmg`] instead of zeroes.
+    /// Whether power-on installs [`Regs::post_boot_dmg`] and the pending VBlank
+    /// request left at cartridge entry (`IF = $E1`, `IE = $00`).
     ///
     /// True by default, because rsemu ships no boot ROM: the DMG's is 256 bytes
     /// of Nintendo's copyrighted code and vendoring it is not ours to do
@@ -1213,7 +1214,11 @@ impl Device for Sm83 {
         }
         drop(session);
         if kind.is_power_on() {
-            self.lines.restore((0, 0, false, false));
+            // Pan Docs, Power-Up Sequence, “Hardware registers”: at the
+            // DMG cartridge entry IF reads $E1 and IE reads $00. The last
+            // VBlank is pending even though interrupts are still masked.
+            let request = u8::from(self.cfg.post_boot) << interrupt::VBLANK;
+            self.lines.restore((request, 0, false, false));
         } else {
             // The input *levels* belong to whatever drives them; only the
             // latched requests are ours to clear.

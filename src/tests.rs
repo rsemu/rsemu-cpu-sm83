@@ -665,6 +665,7 @@ fn a_stack_on_0001_pushes_over_ie_too_late_to_change_the_vector() {
     regs.sp = 0x0001;
     cpu.set_regs(regs);
     cpu.set_ime(true);
+    cpu.clear_interrupt(interrupt::VBLANK); // only the joypad should be pending
     cpu.set_interrupt_enable(0x1f);
     cpu.request_interrupt(interrupt::JOYPAD);
     step(&cpu);
@@ -887,7 +888,8 @@ fn the_interrupt_registers_read_back_the_way_hardware_does() {
             super::IF_ADDRESS,
         )
         .expect("maps");
-    // `IF`'s top three bits are not implemented and read as ones.
+    // Clear the power-on VBlank. The three unimplemented bits still read high.
+    cpu.clear_interrupt(interrupt::VBLANK);
     assert_eq!(
         space
             .read(super::IF_ADDRESS, Width::U8, MemAttrs::DEFAULT)
@@ -1060,6 +1062,30 @@ fn a_warm_reset_keeps_the_cycle_counter_running() {
         before + used,
         "the pin does not rewind it either"
     );
+}
+
+#[test]
+fn only_a_post_boot_power_on_inherits_a_masked_vblank() {
+    let cpu = Sm83::new(Config::DMG);
+    Device::reset(&cpu, ResetKind::Cold);
+    assert_eq!(cpu.interrupt_flags(), 0xe1);
+    assert_eq!(cpu.interrupt_enable(), 0);
+    assert!(!cpu.ime());
+    cpu.clear_interrupt(interrupt::VBLANK);
+    assert_eq!(cpu.interrupt_flags(), 0xe0);
+
+    Device::reset(&cpu, ResetKind::Wake);
+    assert_eq!(cpu.interrupt_flags(), 0xe1);
+    Device::reset(&cpu, ResetKind::Warm);
+    assert_eq!(cpu.interrupt_flags(), 0xe0);
+
+    let raw = Sm83::new(Config {
+        post_boot: false,
+        ..Config::DMG
+    });
+    Device::reset(&raw, ResetKind::Cold);
+    assert_eq!(raw.interrupt_flags(), 0xe0);
+    assert_eq!(raw.interrupt_enable(), 0);
 }
 
 #[test]
