@@ -11,11 +11,11 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, ResetKind};
-use crate::core::props::Props;
-use crate::core::space::{AddressSpace, MemAttrs, RamStore, Region};
-use crate::core::state::{ChunkWriter, MachineShape, StateWriter};
-use crate::core::value::Width;
+use rsemu_core::device::{Device, ResetKind};
+use rsemu_core::props::Props;
+use rsemu_core::space::{AddressSpace, MemAttrs, RamStore, Region};
+use rsemu_core::state::{ChunkWriter, MachineShape, StateWriter};
+use rsemu_core::value::Width;
 
 use super::isa::{Class, Op, decode, decode_cb};
 use super::{Config, Regs, Sm83, flags, interrupt};
@@ -715,7 +715,7 @@ fn a_push_that_leaves_nothing_enabled_dispatches_to_zero() {
 /// — an instruction — not at all. A reset does not clear the counts.
 #[test]
 fn every_dispatch_is_counted_once_by_source_for_the_exc_channel() {
-    let _exc = crate::core::trace::counting_exceptions();
+    let _exc = rsemu_core::trace::counting_exceptions();
     let ram = Arc::new(RamStore::new(0x1_0000));
     let space = Arc::new(AddressSpace::new("cpu", 16));
     space
@@ -903,7 +903,7 @@ fn the_interrupt_registers_read_back_the_way_hardware_does() {
 
 #[test]
 fn the_pins_are_edge_triggered_which_is_what_stat_blocking_needs() {
-    use crate::core::wire::{Level, Wire, WireIdAllocator};
+    use rsemu_core::wire::{Level, Wire, WireIdAllocator};
 
     let (cpu, _ram) = cpu_with(&[]);
     let ids = WireIdAllocator::new();
@@ -911,7 +911,7 @@ fn the_pins_are_edge_triggered_which_is_what_stat_blocking_needs() {
     let pin = Arc::new(super::InterruptPin::for_cpu(&cpu, interrupt::STAT, &[src]));
     let wire = Wire::builder()
         .source(src)
-        .sink(Arc::clone(&pin) as Arc<dyn crate::core::wire::WireSink>, 0)
+        .sink(Arc::clone(&pin) as Arc<dyn rsemu_core::wire::WireSink>, 0)
         .build_shared();
 
     wire.set(src, Level::High);
@@ -946,13 +946,13 @@ fn a_snapshot_round_trip_reproduces_the_state_exactly() {
     let bytes = writer.to_vec().expect("serialises");
 
     let (restored, _ram2) = cpu_with(&[]);
-    let reader = crate::core::state::StateReader::new(&bytes).expect("well formed");
+    let reader = rsemu_core::state::StateReader::new(&bytes).expect("well formed");
     let chunk = reader
         .load(
             "cpu",
             super::CLASS.name,
             super::CLASS.version,
-            &crate::core::state::Migrations::new(),
+            &rsemu_core::state::Migrations::new(),
         )
         .expect("finds the chunk");
     Device::load(restored.as_ref(), &mut chunk.reader()).expect("loads");
@@ -972,7 +972,7 @@ fn a_snapshot_round_trip_reproduces_the_state_exactly() {
 /// so a restored Game Boy took a STAT interrupt its original never did.
 #[test]
 fn a_line_held_high_across_a_snapshot_requests_nothing_on_restore() {
-    use crate::core::wire::{Level, Wire, WireIdAllocator, WireSink};
+    use rsemu_core::wire::{Level, Wire, WireIdAllocator, WireSink};
 
     let ids = WireIdAllocator::new();
     let src = ids.alloc();
@@ -1000,13 +1000,13 @@ fn a_line_held_high_across_a_snapshot_requests_nothing_on_restore() {
 
     let (restored, _ram2) = cpu_with(&[]);
     let restored_wire = wired(&restored);
-    let reader = crate::core::state::StateReader::new(&bytes).expect("well formed");
+    let reader = rsemu_core::state::StateReader::new(&bytes).expect("well formed");
     let chunk = reader
         .load(
             "cpu",
             super::CLASS.name,
             super::CLASS.version,
-            &crate::core::state::Migrations::new(),
+            &rsemu_core::state::Migrations::new(),
         )
         .expect("finds the chunk");
     Device::load(restored.as_ref(), &mut chunk.reader()).expect("loads");
@@ -1138,10 +1138,10 @@ fn disassembly_of_live_memory_uses_debug_attributes() {
 /// records the cursor at the moment it answers.
 #[test]
 fn every_machine_cycle_is_published_before_its_bus_access() {
-    use crate::core::sched::TickCursor;
-    use crate::core::space::{AccessConstraints, MemOps, MemResult, Region as MmioRegion};
-    use crate::core::sync::Mutex;
     use ::core::fmt;
+    use rsemu_core::sched::TickCursor;
+    use rsemu_core::space::{AccessConstraints, MemOps, MemResult, Region as MmioRegion};
+    use rsemu_core::sync::Mutex;
 
     struct Watcher {
         cursor: TickCursor,
@@ -1212,7 +1212,7 @@ fn every_machine_cycle_is_published_before_its_bus_access() {
 /// the cursor still reporting the truth.
 #[test]
 fn the_cursor_is_free_running_across_budgets() {
-    use crate::core::sched::TickCursor;
+    use rsemu_core::sched::TickCursor;
 
     let cursor = TickCursor::new();
     // Four `NOP`s and a `JR -2`, so the core never runs out of work.

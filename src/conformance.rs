@@ -55,13 +55,13 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 use std::path::{Path, PathBuf};
 
-use crate::core::device::{Device, ResetKind};
-use crate::core::space::{
+use rsemu_core::device::{Device, ResetKind};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, RamStore, Region, RequesterId,
     UnassignedPolicy,
 };
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::Width;
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::Width;
 
 use super::{Config, Sm83, interrupt};
 
@@ -170,7 +170,7 @@ impl SerialPort {
 impl MemOps for SerialPort {
     fn read(&self, offset: u64, dst: &mut [u8], _attrs: MemAttrs) -> MemResult {
         let [byte] = dst else {
-            return Err(crate::core::BusError::BadAccess);
+            return Err(rsemu_core::BusError::BadAccess);
         };
         *byte = match offset {
             0 => *self.data.lock(),
@@ -183,7 +183,7 @@ impl MemOps for SerialPort {
 
     fn write(&self, offset: u64, src: &[u8], _attrs: MemAttrs) -> MemResult {
         let [value] = src else {
-            return Err(crate::core::BusError::BadAccess);
+            return Err(rsemu_core::BusError::BadAccess);
         };
         match offset {
             0 => *self.data.lock() = *value,
@@ -205,7 +205,7 @@ impl MemOps for SerialPort {
 /// A timer good enough for a CPU suite: `DIV`, `TIMA`, `TMA`, `TAC`, driven from
 /// the CPU's own cycle count rather than from the scheduler.
 ///
-/// The real one is [`crate::dev::gb::timer`], which is a lazily-advanced device
+/// The real one is [`rsemu_dev_gb::timer`](https://docs.rs/rsemu-dev-gb/latest/rsemu_dev_gb/timer/index.html), which is a lazily-advanced device
 /// on its own clock domain. This is its poor relation, and it exists because a
 /// CPU bring-up runner must not need a scheduler: it is advanced explicitly by
 /// the loop below, once per instruction, which is exactly the granularity the
@@ -281,7 +281,7 @@ impl Timer {
 impl MemOps for Timer {
     fn read(&self, offset: u64, dst: &mut [u8], _attrs: MemAttrs) -> MemResult {
         let [byte] = dst else {
-            return Err(crate::core::BusError::BadAccess);
+            return Err(rsemu_core::BusError::BadAccess);
         };
         let s = self.state.lock();
         *byte = match offset {
@@ -295,7 +295,7 @@ impl MemOps for Timer {
 
     fn write(&self, offset: u64, src: &[u8], _attrs: MemAttrs) -> MemResult {
         let [value] = src else {
-            return Err(crate::core::BusError::BadAccess);
+            return Err(rsemu_core::BusError::BadAccess);
         };
         let mut s = self.state.lock();
         match offset {
@@ -354,11 +354,11 @@ impl Harness {
         let serial = Arc::new(SerialPort::new());
         let timer = Arc::new(Timer::new());
 
-        let rom_store = Arc::new(crate::core::space::RomStore::new(rom.to_vec()));
+        let rom_store = Arc::new(rsemu_core::space::RomStore::new(rom.to_vec()));
         let rom_region = Arc::new(Region::rom(
             "rom",
             rom_store,
-            crate::core::space::RomWrite::Ignore,
+            rsemu_core::space::RomWrite::Ignore,
         ));
         {
             let mut topo = space.topology();

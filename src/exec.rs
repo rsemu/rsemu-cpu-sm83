@@ -49,9 +49,9 @@
 //! Gekkio's *Game Boy: Complete Technical Reference*. No emulator source was
 //! consulted.
 
-use crate::core::sched::TickCursor;
-use crate::core::space::{AddressSpace, MemAttrs};
-use crate::core::value::Width;
+use rsemu_core::sched::TickCursor;
+use rsemu_core::space::{AddressSpace, MemAttrs};
+use rsemu_core::value::Width;
 
 use super::isa::{Cond, Insn, Op, Operand, Reg8, Reg16, decode, decode_cb};
 use super::{Config, Lines, Regs, flags};
