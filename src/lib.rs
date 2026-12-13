@@ -1,5 +1,8 @@
 //! The Sharp SM83 — the Game Boy's processor — as an M-cycle-accurate
 //! interpreter.
+
+// Keep the summary when this component is disabled. The links below need its API.
+#![cfg(feature = "cpu-sm83")]
 //!
 //! The SM83 is **not a Z80 and not an 8080**, and treating it as either is the
 //! standard way to get a Game Boy subtly wrong (`docs/cpu/z80-sm83.md`). It has
@@ -75,7 +78,6 @@
 //! sub-instruction ordering, and the gbdev opcode tables for the matrix. No
 //! emulator source of any licence was consulted (`ROADMAP.md` §1).
 
-#![cfg(feature = "cpu-sm83")]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
